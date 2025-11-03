@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TodoList</title>
       <script src="https://cdn.tailwindcss.com"></script>
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
 
 </head>
 <body class="bg-zinc-900 ">
@@ -15,7 +17,7 @@
 <div class="flex justify-center">
     <div class="flex w-1/2">
         <input id="TodoText" type="text" placeholder="write" class="w-full text-white bg-zinc-950 p-2">
-        <p id="btnAdd" class="p-4  cursor-pointer border ml-2 bg-blue-300"> + </p>
+        <p id="btnAdd" class="p-6  text-white rounded-full cursor-pointer  ml-2 bg-indigo-950"> + </p>
     </div>
   
 </div>
@@ -31,36 +33,56 @@
 const todoList = document.getElementById('todolist');
 const addBtn = document.getElementById('btnAdd');
 const todoInput = document.getElementById('TodoText');
+monStockage = localStorage;
+let todos = [];
+
 
 
 function addTodo() {
     const todoText = document.getElementById('TodoText').value;
+    let li = document.createElement("li");
+    let spanDel = document.createElement('span');
+    let spanText = document.createElement('span');
+    let spanToggle = document.createElement('span');
+    todoInput.value = "";
 
-
-        let li = document.createElement("li");
-        let spanDel = document.createElement('span');
-        let spanText = document.createElement('span');
 
         if (todoText.trim() === "") {
             return;
         }
         else {
 
+            spanToggle.className = "fa-regular fa-circle cursor-pointer text-white text-xl";
+            spanDel.textContent = "Delete";
+            spanDel.className = " text-white cursor-pointer p-4 ml-80 text-red bg-rose-800 rounded-full hover:bg-rose-900"
+            spanText.className = "text-white"
+            li.appendChild(spanToggle);
+            spanText.textContent = todoText;
+            li.appendChild(spanText);
+            li.appendChild(spanDel);
+            todos.push(spanText.textContent);
+            localStorage.setItem("Data", JSON.stringify(todos));
 
-        spanDel.textContent = "Delete";
-        spanDel.className = "border cursor-pointer p-4 ml-80 text-red bg-red-500"
-        spanText.textContent = todoText;
-        li.appendChild(spanText);
-        li.appendChild(spanDel);
-        todoList.append(li);
-        spanDel.onclick = () => li.remove();
-        li.className = "flex justify-between items-center w-[500px] border border-blue-500 p-2 bg-blue-300 rounded-xl hover:bg-blue-900"
+            todoList.append(li);
+            spanToggle.onclick = () => {
+                spanToggle.classList.toggle("fa-circle");
+                spanToggle.classList.toggle("fa-circle-check");
+                spanText.classList.toggle("line-through");
+                spanText.classList.toggle("text-gray-400");
+        };
+            spanDel.onclick = () => {
+            li.remove();
+            todos = todos.filter(t => t !== spanText.textContent);
+            localStorage.setItem("Data", JSON.stringify(todos));
+        };
+
+            li.className = "flex justify-between items-center w-[500px] border border-indigo-900 p-2 bg-indigo-900 rounded-xl hover:bg-indigo-950"
 
         }
 
-        todoInput.value = "";
 
 }
+
 
 addBtn.addEventListener("click", addTodo)
 
@@ -71,6 +93,54 @@ todoInput.addEventListener("keydown", (e) => {
     }
 })
 
+
+
+document.addEventListener("DOMContentLoaded", () => {
+    const savedData = localStorage.getItem("Data");
+
+    if (savedData) {
+        todos = JSON.parse(savedData);
+        
+        
+
+        todos.forEach(todoText => {
+
+            
+            let li = document.createElement("li");
+            let spanDel = document.createElement('span');
+            let spanText = document.createElement('span');
+            let spanToggle = document.createElement('span');
+
+            spanToggle.className = "fa-regular fa-circle cursor-pointer text-white text-xl";
+            spanDel.textContent = "Delete";
+            spanDel.className = "text-white cursor-pointer p-4 ml-80 text-red bg-rose-800 rounded-full hover:bg-rose-900";
+            spanText.className = "text-white";
+
+            spanText.textContent = todoText;
+
+            li.appendChild(spanToggle);
+            li.appendChild(spanText);
+            li.appendChild(spanDel);
+
+            todoList.append(li);
+
+            spanToggle.onclick = () => {
+                spanToggle.classList.toggle("fa-circle");
+                spanToggle.classList.toggle("fa-circle-check");
+                spanText.classList.toggle("line-through");
+                spanText.classList.toggle("text-gray-400");
+            };
+
+               spanDel.onclick = () => {
+                li.remove();
+                todos = todos.filter(t => t !== spanText.textContent);
+                localStorage.setItem("Data", JSON.stringify(todos));
+            };
+
+            li.className = "flex justify-between items-center w-[500px] border border-indigo-900 p-2 bg-indigo-900 rounded-xl hover:bg-indigo-950";
+        })
+    }
+});
 
 
 
